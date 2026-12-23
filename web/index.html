@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>拾笔 1.1 · 视频笔迹还原</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script defer src="render.js"></script><script defer src="main.js"></script>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <button id="brand" class="brand" aria-label="拾笔主页"><img width="36" height="36" alt="" src="logo.svg"><b>拾笔</b></button>
+  <nav><button id="goVideo" class="active">视频分析</button><button id="goPad">手写测试</button></nav>
+  <div class="flex"></div>
+  <span id="live" class="status"><i></i><span>本机离线处理</span></span>
+  <button class="plain" id="restore">载入工程</button>
+  <button id="help" class="plain">使用指南</button>
+  <button id="quit" class="icon" title="退出并停止本机服务" aria-label="退出"><svg viewBox="0 0 24 24"><path d="M6 5a9 9 0 1 0 12 0M12 2v10"/></svg></button>
+ </div>
+</header>
+<main>
+<section id="home">
+ <div id="hero">
+  <div class="intro">
+   <div class="kicker"><i></i>视频笔迹还原工具</div>
+   <h1>从运笔轨迹<br>辨认手写汉字<span>。</span></h1>
+   <p>画面只拍到笔尾，也能试着推算笔尖走向。逐笔回放、调整落笔时间，再对照字形挑选候选字。</p>
+   <div class="row actions">
+    <button class="primary big" id="openHome"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11zM12 11v5M9.5 13.5h5"/></svg>打开视频</button>
+    <button class="link big" id="demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5-3.5z"/></svg>体验双标记示例</button>
+   </div>
+   <div class="fine">支持 MOV、MP4 等视频，也可将原片与 .ink.json 工程一起拖入</div>
+  </div>
+  <div class="art" aria-label="笔迹分笔示意图">
+   <div class="printwrap">
+    <div class="printtop"><span>运笔示意</span><span>05 <em>笔</em></span></div>
+    <svg viewBox="0 0 340 330" class="example" aria-hidden="true">
+     <g fill="none" stroke="#d7dfd5" stroke-width="1.1" stroke-dasharray="6 6"><path d="M170 10V320M15 165H325M15 10L325 320M325 10L15 320"/></g>
+     <rect x="15" y="10" width="310" height="310" fill="none" stroke="#d7dfd5"/>
+     <g fill="none" stroke="#a9b9ad" stroke-width="1.5" stroke-dasharray="4 6"><path d="M191 79L106 108M135 265L47 160M37 251L266 99M202 169L175 128"/></g>
+     <g fill="none" stroke-width="10.7" stroke-linejoin="round" stroke-linecap="round" stroke="#185a4a">
+      <path d="M141 39Q173 53 191 79"/><path d="M106 108Q137 105 162 99C173 96 171 104 171 119L173 265Q173 289 161 288L135 265"/>
+      <path d="M47 160Q82 156 123 150C109 189 78 223 37 251"/>
+      <path d="M266 99Q243 134 202 163"/>
+      <path d="M175 129Q219 220 301 253" stroke="#cf672f"/>
+     </g>
+     <g stroke="#fffcf4" stroke-width="2.6" fill="#408c75"><circle cx="141" cy="39" r="6.5"/><circle cx="106" cy="108" r="6.5"/><circle cx="47" cy="160" r="6.5"/><circle cx="266" cy="99" r="6.5"/><circle cx="175" cy="129" r="6.5" fill="#cf672f"/></g>
+     <circle cx="301" cy="253" r="13" stroke="#cf672f" stroke-width="1.5" fill="none"/>
+    </svg>
+    <div class="printbot"><div><i></i><i></i><i></i><i></i><i></i></div><small>起笔点 · 落笔区间</small></div>
+   </div>
+  </div>
+ </div>
+ <div class="tips">
+  <article><small>01</small><div><h3>只有笔尾入镜</h3><p>浅色圆形笔尾带小孔、笔杆清晰时，可先试一键分析。</p></div></article>
+  <article><small>02</small><div><h3>可以提前布置</h3><p>靠笔尾贴红点，靠笔尖贴蓝点。选“彩色双点”，填入距离比例。</p></div></article>
+  <article><small>03</small><div><h3>逐字核对</h3><p>每个片段只写一个字。候选按字形匹配，分数不代表正确概率。</p></div></article>
+ </div>
+</section>
+
+<section id="studio" hidden>
+ <div class="topline row">
+  <div id="identity">
+   <div class="row"><h2 id="title"></h2><span class="tag" id="sourceType"></span></div>
+   <p class="fine" id="fileInfo"></p>
+  </div>
+  <div class="flex"></div>
+  <div class="row wrap" id="videoBtns">
+   <button id="change">打开视频</button><button id="newSegment">手动选段</button>
+   <button class="primary" id="auto" title="对视频中的所有建议片段定位浅色圆孔笔尾并计算"><svg viewBox="0 0 24 24"><path d="M10 4q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8ZM19 2v6M16 5h6"/></svg>一键分析</button>
+   <button id="save" title="保存不包含视频的可编辑工程">保存工程</button>
+  </div>
+  <div class="row wrap" id="exports">
+   <button id="png">核对图</button><button id="csv">导出 CSV</button>
+  </div>
+ </div>
+ <div id="segments" class="row"></div>
+ <aside id="poem" aria-label="独立的唐诗整句联想" hidden>
+   <label><input type="checkbox" id="poemUse" checked>唐诗联想</label>
+   <strong id="verse" aria-live="polite"></strong><span id="poet"></span>
+   <span id="poemNote">与逐字候选分开计算</span>
+   <button id="copyVerse" class="mini" hidden>复制诗句</button>
+ </aside>
+ <div id="notice" class="notice" hidden></div>
+ <div id="workspace">
+  <section class="panel" id="sourcePanel">
+   <div class="paneltop"><h3>原始画面</h3><span class="fine mono" id="frameInfo"></span><div class="flex"></div>
+    <button id="zoom" class="mini" title="放大观察取点，可滚轮缩放、右键平移">1×</button>
+    <button id="rotate" class="mini" title="新建旋转后的手动片段">旋转 90°</button>
+   </div>
+   <div id="view">
+    <canvas id="cam" aria-label="视频与标记预览"></canvas>
+    <div id="noMedia" hidden><b>工程不含原始视频</b><p>可以直接回放右侧轨迹。<br>关联同一段视频可逐帧对照。</p><button id="attach">关联原视频</button></div>
+   </div>
+   <div id="transport">
+    <div class="row">
+     <button id="play" class="primary mini" title="空格键播放或暂停">播放</button>
+     <button id="back" class="mini" title="上一帧 ←" aria-label="上一帧">‹</button><button id="forward" class="mini" title="下一帧 →" aria-label="下一帧">›</button>
+     <span class="mono" id="stamp"></span><div class="flex"></div>
+     <select id="speed" aria-label="回放速度"><option value=".20">0.2×</option><option value=".5" selected>0.5×</option><option value="1">1.0×</option></select>
+     <button id="scope" class="mini">全片</button>
+    </div>
+    <input type="range" min="0" max="0" id="scrub" value="0" aria-label="定位视频帧">
+    <div id="rangeInfo" class="row fine"></div>
+   </div>
+  </section>
+
+  <section class="panel" id="tracePanel">
+   <div class="paneltop"><h3 id="traceTitle">还原笔迹</h3><span id="num" class="tag"></span><div class="flex"></div>
+    <label class="check" id="showLiftWrap"><input type="checkbox" id="showLift">提笔</label>
+    <label class="check"><input type="checkbox" id="showNums" checked>笔序</label>
+    <label class="check"><input type="checkbox" id="showRef">字帖</label>
+   </div>
+   <div class="board" id="board">
+    <canvas id="trace" aria-label="估算笔迹与手写面板"></canvas>
+    <div id="boardBlank"><b>等待分析</b><p>使用一键分析，或在画面上标点后<br>分析当前片段。</p></div>
+   </div>
+   <div class="under">
+    <div class="row" id="traceOps">
+     <button class="mini" id="replay">逐笔回放</button>
+     <button class="mini" id="allInk">看全字</button>
+     <div class="flex"></div>
+     <button class="mini" id="check">分笔复检</button><button class="mini" id="adjust">调整笔形</button>
+    </div>
+    <div class="row" id="padOps" hidden>
+     <button id="undoPad">撤一笔</button><button id="clearPad">清空</button><div class="flex"></div><button class="mini" id="redoPad">重做</button>
+    </div>
+    <div class="row fine" id="traceLegend"><span class="key mainkey">估算落笔</span><span class="key selkey">选中笔画</span><span class="key dotkey">当前帧</span></div>
+    <p id="padTip" class="fine" hidden>按住鼠标或用触控笔书写。每次松开记为一笔。</p>
+   </div>
+  </section>
+
+  <section class="panel" id="matches">
+   <div class="paneltop"><h3>候选字</h3><div class="flex"></div><select id="filter" aria-label="笔画数限制"><option value="normal">容许漏笔</option><option value="exact">同笔画数</option><option value="wide">放宽至 ±3 笔</option></select></div>
+   <div id="matchContent">
+    <div id="matchState" class="row"><b id="choice">—</b><div><div id="certainty">等待读取笔迹</div><p id="separation" class="fine">按几何相似度排序</p></div></div>
+    <div id="candidates" aria-live="polite"></div>
+    <div id="choiceOps" class="row">
+     <input id="manualChar" type="text" placeholder="填入其他字" maxlength="2" aria-label="输入其他汉字" autocomplete="off" spellcheck="false">
+     <button id="commit" class="primary">确认此字</button>
+    </div>
+    <p class="fine" id="matchNote">分数是字形相似度（0–100），不代表正确概率。点击候选可对照字帖。</p>
+    <div class="row" id="confirmedRow"><span class="flex" id="confirmed"></span><button class="mini" id="unconfirm">撤销确认</button><button class="mini" id="copy">复制</button></div>
+   </div>
+  </section>
+ </div>
+
+ <section class="panel drawer" id="manual" hidden>
+  <div class="row wrap"><h3>手动定位</h3><span class="fine" id="manualRange"></span><div class="flex"></div><button class="mini" id="cancelDraft">取消选段</button></div>
+  <div class="manualGrid">
+   <div>
+    <label class="label">1　选出一个字的起止时间</label>
+    <div class="row timing"><input type="number" id="start" min="0" step=".001" aria-label="开始秒数"><span>至</span><input type="number" id="end" min="0" step=".001" aria-label="结束秒数"><small>秒</small></div>
+    <div class="row"><button id="startHere" class="mini">从这帧开始 [</button><button id="endHere" class="mini">到这帧结束 ]</button><button id="whole" class="mini">全片</button></div>
+   </div>
+   <div>
+    <label for="mode" class="label">2　选择跟踪方式</label>
+    <div class="row"><select id="mode">
+     <option value="barrel">浅色圆孔笔尾</option><option value="color">彩色双点</option><option value="dual">纹理双点</option><option value="direct">可见笔尖 / 纹理单点</option><option value="color1">彩色单点</option>
+    </select><button id="locate" class="mini">自动找笔尾</button></div>
+    <div id="gainWrap" hidden><label>距离比例 <input id="mult" type="number" min="1" max="7" step=".01" value="2"> 倍</label> <small> A 到笔尖 ÷ A 到 B</small> <button id="calibrate" class="mini" title="如果定位帧内可见笔尖，可再点一次笔尖计算距离比例。">点笔尖标定</button></div>
+    <details id="sizeWrap"><summary>尺寸与镜头参数</summary><div class="row wrap">
+     <label>特征大小 <input type="number" id="size" min=".35" max="2.75" step=".01" value="1"></label>
+     <label class="lens">笔长 / 直径 <input type="number" id="diam" min="8" max="27" step=".05" value="14.85"></label>
+     <label class="lens">焦距 / 短边 <input type="number" id="focal" min=".75" max="3.5" step=".05" value="1.35"></label>
+    </div></details>
+   </div>
+   <div>
+    <label class="label">3　在同一帧依次点选</label>
+    <div class="row wrap"><span id="pointList"></span><button id="toRef" class="mini">定位帧</button><button id="undoPoint" class="mini">撤一点</button><button id="clearPoint" class="mini">重选</button></div>
+    <p class="fine" id="pointTip"></p>
+   </div>
+   <button class="primary" id="run">分析这段</button>
+  </div>
+ </section>
+
+ <section class="panel drawer" id="params" hidden>
+  <div class="row wrap"><h3>调整笔形</h3><span class="fine">修改后自动重排候选。旋转和镜像只改变字形。</span><div class="flex"></div><button class="mini" id="resetShape">还原参数</button><button id="hideParams" class="mini">收起</button></div>
+  <div id="sliders"></div>
+ </section>
+ <section id="editor" class="panel drawer" hidden>
+  <div class="row wrap"><h3>分笔时间轴</h3><span class="fine" id="spanLabel"></span>
+   <div class="flex"></div><span class="key moveKey">速度</span><span class="key soundKey" id="soundKey">摩擦声</span>
+   <span class="key depthKey" id="depthKey">接触线索</span><span class="key badKey">跟踪偏弱</span>
+   <button id="undo" class="mini">撤销</button><button id="redo" class="mini">重做</button><button id="variant" class="mini" hidden>切换对照</button><button id="editSetup" class="mini">重新定位</button><button id="remove" class="mini danger">删除片段</button>
+  </div>
+  <div class="timeline"><canvas id="timeline" aria-label="拖动笔画边界，在空白处横向拖动以添加笔画"></canvas></div>
+  <div class="row wrap controls">
+   <span id="selectedLabel"></span>
+   <div id="strokeBtns" class="row wrap">
+    <button class="mini" id="startLess" title="起点提前半帧">−</button><button id="setA" class="mini" title="将起点设为当前帧">起点</button><button class="mini" id="startMore" title="起点延后半帧">＋</button>
+    <button class="mini" id="endLess" title="终点提前半帧">−</button><button id="setB" class="mini" title="将终点设为当前帧">终点</button><button class="mini" id="endMore" title="终点延后半帧">＋</button>
+    <button id="split" class="mini">在此拆笔</button><button id="join" class="mini">合并下一笔</button><button id="drop" class="mini danger">删笔</button>
+   </div>
+   <button id="add" class="mini">＋ 加一笔</button>
+   <div class="flex"></div>
+   <label class="check">灵敏度<input id="sensitivity" type="range" min="0" max="1" value=".5" step=".05"></label><button class="mini" id="segment">重新分笔</button>
+  </div>
+  <p class="fine" id="editorTip">拖动彩条两端微调边界，拖空白处加笔。点上方曲线定位，按 ← → 逐帧查看。选中笔画后，− 和 ＋ 每次移动半帧。</p>
+ </section>
+ <div class="row" id="bottomLine"><div id="warnings" class="fine flex"></div><button class="mini" id="copyAll">复制全部首选</button></div>
+</section>
+</main>
+<footer><span>拾笔 1.1 · InkTrace</span><span>字形数据 © 1999 文鼎科技开发股份有限公司 · 无担保 · 可按<a href="license" target="_blank" rel="noopener">文鼎公众授权书</a>再分发</span><a href="licenses" target="_blank" rel="noopener">组件声明</a></footer>
+<input type="file" hidden id="videoFile" accept="video/*,.mov,.mp4,.m4v,.avi,.mkv,.webm,.mts,.m2ts,.3gp,.wmv,.mpg,.mpeg">
+<input type="file" hidden id="projectFile" accept=".json,application/json">
+<div id="dropLayer" hidden>松开以载入视频或工程</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="busy" aria-labelledby="jobTitle"><div class="row"><h3 id="jobTitle">正在分析</h3><div class="flex"></div><span id="jobPct" class="mono"></span></div>
+ <progress value="0" max="1" id="progress"></progress><p id="jobNote"></p><div class="row"><span class="fine flex">在本机运行，原视频保持不变。</span><button id="cancelJob" class="mini">取消</button></div></dialog>
+<dialog id="question"><h3 id="qTitle"></h3><p id="qText"></p><div class="row"><div class="flex"></div><button id="qNo">取消</button><button id="qYes" class="primary">继续</button></div></dialog>
+<dialog id="checkDlg">
+ <div class="row"><h2>分笔复检</h2><div class="flex"></div><button id="checkExit">关闭</button></div>
+ <p id="checkInfo"></p>
+ <div class="compareGrid">
+  <div><h3>微调半帧</h3><div id="checkTrials"></div></div>
+  <div><h3>可能的误分</h3><div id="checkVariants"></div></div>
+ </div>
+ <div class="row wrap"><div class="fine flex" id="checkTip">点击一行预览。频次只说明分笔的影响，不代表正确概率。</div>
+ <button id="useTrial" class="primary">应用选中的分笔</button></div>
+</dialog>
+<dialog id="guide"><div class="row"><h2>使用指南</h2><div class="flex"></div><button id="dismiss">关闭</button></div><iframe title="使用指南" src="guide.html"></iframe></dialog>
+</body></html>
+
+
+

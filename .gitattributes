@@ -1,0 +1,4 @@
+# Preserve the exact bytes of the original InkTrace 1.1 source archive.
+* -text
+*.ico binary
+*.npz binary

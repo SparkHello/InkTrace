@@ -1,0 +1,49 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# App builds and temporary extraction
+build/
+dist/
+_MEI*/
+*.spec
+*.exe
+*.lnk
+
+# Local settings and project-specific notes
+.env
+.env.*
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+/恢复说明.md
+
+# Personal video, audio and handwriting data
+*.ink.json
+*.mov
+*.mp4
+*.avi
+*.m4v
+*.mkv
+*.webm
+*.mts
+*.m2ts
+*.3gp
+*.wmv
+*.mpg
+*.mpeg
+*.wav
+*.mp3
+*.m4a
+*.csv
+*.log
+*.jsonl
