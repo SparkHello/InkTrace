@@ -127,3 +127,9 @@ build.py 使用提供的图标、版本信息及许可证，生成 dist 目录�
 若需重建数据，请将 [上游原包](https://registry.npmjs.org/hanzi-writer-data/-/hanzi-writer-data-2.0.1.tgz) 保存在本机，再运行 python scripts/prepare_data.py 文件路径。脚本会校对固定的 SHA-512 摘要。工具本身不会联网下载。
 
 可选的唐诗联想来自 [chinese-poetry 的《唐诗三百首》选本](https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/全唐诗/唐诗三百首.json)。索引包含简化、断句和去重后的 3,173 句，保留选本所列的作者和题名。个别字句、署名或标题与其他通行版本可能有差异。数据 © 2016 JackeyGao，见 [MIT 许可](licenses/chinese-poetry.txt)。在 Windows 上保存该版本原始 JSON 后，可用 python scripts/prepare_poetry.py 文件路径 校验 SHA-256 并重新生成 data/verses.json。
+
+## 许可
+
+由 InkTrace 项目创作的源代码、界面与文档以 [MIT License](LICENSE) 发布。
+
+第三方内容保持原许可：字形数据及修改依 Arphic Public License 提供；`data/verses.json` 源自 chinese-poetry，依 MIT 许可提供；依赖与打包组件的声明见 [licenses/NOTICES.txt](licenses/NOTICES.txt)。这些第三方内容不在本项目 MIT 许可的覆盖范围内。
